@@ -1,0 +1,409 @@
+/* =========================================================
+   YAKABE'S ROOM - Retro Desktop
+   Palette: warm cream / peach / mint / terracotta
+   ========================================================= */
+
+:root {
+  /* color.png 準拠 */
+  --ink: #442626;            /* text primary */
+  --accent: #E26049;         /* terracotta */
+  --accent-d: #c84b35;
+  --white: #ffffff;
+  --placeholder: #FFD8B4;
+  --bg-hero: #F8E0E0;
+  --bg-design: #FFF3C1;
+  --bg-illust: #C7F0DB;
+  --bg-profile: #FFDDB4;
+
+  /* UI */
+  --win-face: #fffaf2;
+  --bevel-l: #ffffff;
+  --bevel-d: #d6a98a;
+  --bar-1: #ED7E63;
+  --bar-2: #E26049;
+  --shadow: rgba(68,38,38,.28);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  font-family: "DotGothic16", "Press Start 2P", monospace;
+  color: var(--ink);
+  overflow: hidden;
+  transition: background .6s ease;
+}
+
+/* ---- 昼モード：水色の空 ---- */
+body.mode-day {
+  background: linear-gradient(180deg, #7fc6ff 0%, #a8dcff 45%, #d6f0ff 78%, #eafaff 100%);
+}
+/* ---- 夜モード：濃紺の星空 ---- */
+body.mode-night {
+  background: linear-gradient(160deg, #0d0f30 0%, #201b4a 50%, #38295c 100%);
+}
+
+/* ===== 空レイヤー（太陽・雲 / 星） ===== */
+.sky { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+
+/* --- 昼：太陽と雲（ドット絵）--- */
+.sun {
+  position: absolute; top: 6%; right: 7%; width: 88px; height: 88px;
+  filter: drop-shadow(3px 3px 0 rgba(244,167,5,.45));
+  animation: sun-bob 5s ease-in-out infinite;
+}
+.sun svg { width: 100%; height: 100%; }
+@keyframes sun-bob { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(8px); } }
+
+.cloud { position: absolute; width: 120px; }
+.cloud svg { width: 100%; height: auto; filter: drop-shadow(0 4px 0 rgba(120,170,210,.25)); }
+.cloud--1 { top: 16%; left: -130px; animation: drift 38s linear infinite; }
+.cloud--2 { top: 38%; left: -160px; width: 90px;  animation: drift 52s linear infinite 6s; }
+.cloud--3 { top: 60%; left: -150px; width: 150px; animation: drift 64s linear infinite 12s; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(120vw); } }
+
+/* 昼夜でレイヤーの出し分け */
+body.mode-night .sun, body.mode-night .cloud { display: none; }
+
+/* --- 夜：キラキラ星空（2層を点滅。昼モードでは非表示）--- */
+.sky::before, .sky::after {
+  content: ""; position: absolute; inset: 0; background-repeat: no-repeat;
+  opacity: 0; transition: opacity .6s ease;
+}
+.sky::before {
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, #fff, transparent),
+    radial-gradient(2px 2px at 28% 62%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 47% 30%, #fff, transparent),
+    radial-gradient(2px 2px at 66% 14%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 82% 48%, #fff, transparent),
+    radial-gradient(2px 2px at 91% 76%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 38% 85%, #fff, transparent),
+    radial-gradient(2px 2px at 73% 90%, #fff, transparent);
+}
+.sky::after {
+  background-image:
+    radial-gradient(1px 1px at 20% 40%, #ffe9a8, transparent),
+    radial-gradient(1.5px 1.5px at 55% 55%, #cfe6ff, transparent),
+    radial-gradient(1px 1px at 78% 25%, #ffd1f0, transparent),
+    radial-gradient(2.5px 2.5px at 33% 22%, #fff, transparent),
+    radial-gradient(2.5px 2.5px at 88% 60%, #fff, transparent),
+    radial-gradient(1px 1px at 60% 80%, #fff, transparent);
+}
+body.mode-night .sky::before { animation: twinkle 2.8s ease-in-out infinite; }
+body.mode-night .sky::after  { animation: twinkle 1.9s ease-in-out infinite .7s; }
+@keyframes twinkle { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+
+/* =========================================================
+   ログイン画面
+   ========================================================= */
+.login {
+  position: fixed; inset: 0; z-index: 99999;
+  display: grid; place-items: center;
+  background: linear-gradient(160deg, #ffd8b4, #f8e0e0 50%, #c7f0db);
+  padding: 20px;
+}
+.login.hidden { display: none; }
+.login__box {
+  width: 340px; max-width: 100%;
+  background: var(--win-face);
+  border: 2px solid var(--bevel-d);
+  border-top-color: var(--bevel-l); border-left-color: var(--bevel-l);
+  border-radius: 8px;
+  box-shadow: 6px 7px 0 var(--shadow);
+  overflow: hidden;
+  animation: pop .2s ease-out;
+}
+.login__bar {
+  padding: 7px 10px;
+  background: linear-gradient(90deg, var(--bar-1), var(--bar-2));
+  color: #fff; font-size: 13px; font-weight: bold;
+  text-shadow: 1px 1px 0 rgba(0,0,0,.25);
+}
+.login__body { padding: 22px 20px; text-align: center; }
+.login__logo { width: 64px; height: auto; margin-bottom: 12px; image-rendering: auto; }
+.login__lead { font-size: 13px; line-height: 1.7; margin-bottom: 16px; }
+#loginForm { display: flex; flex-direction: column; gap: 10px; }
+#loginForm input {
+  font-family: "DotGothic16", monospace; font-size: 14px;
+  padding: 9px 12px; color: var(--ink);
+  background: #fff;
+  border: 2px solid; border-color: var(--bevel-d) var(--bevel-l) var(--bevel-l) var(--bevel-d);
+  border-radius: 4px;
+}
+#loginForm input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.login__error { font-size: 12px; color: var(--accent-d); margin-top: 12px; background:#fff0ec; border:1px dashed var(--accent); padding:7px 9px; border-radius:6px; }
+.login__note { font-size: 10px; color: #b79a86; margin-top: 14px; }
+
+/* =========================================================
+   デスクトップ
+   ========================================================= */
+.desktop {
+  position: fixed; inset: 0 0 44px 0; z-index: 1; overflow: hidden;
+}
+/* PC：アイコンは絶対配置（無造作）＆ドラッグ移動可。位置はJSが設定 */
+.icons { list-style: none; position: absolute; inset: 0; }
+.icon {
+  position: absolute; width: 88px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px 4px; border-radius: 8px; cursor: grab; text-align: center;
+  user-select: none; touch-action: none; transition: background .12s, transform .08s;
+}
+.icon.dragging { cursor: grabbing; opacity: .85; transition: none; }
+.icon:hover { background: rgba(255,255,255,.28); }
+.icon:active { transform: scale(.95); }
+.icon.selected { background: rgba(226,96,73,.28); outline: 1px dotted #fff; }
+.icon__art {
+  width: 56px; height: 56px; display: grid; place-items: center;
+  font-size: 30px; border-radius: 14px; border: 3px solid #fff;
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+.icon__art--design  { background: linear-gradient(145deg,#fff7cf,#ffe17a); }
+.icon__art--illust  { background: linear-gradient(145deg,#dcf7ec,#9be3c6); }
+.icon__art--fanart  { background: linear-gradient(145deg,#ffe1e6,#ffacc0); }
+.icon__art--profile { background: linear-gradient(145deg,#ffe9cf,#ffc98c); }
+.icon__label {
+  font-size: 13px; color: #fff; line-height: 1.2; word-break: break-word;
+  /* 明るい背景でも夜空でも読めるよう4方向の濃い縁取り */
+  text-shadow:
+    1px 1px 0 rgba(68,38,38,.85), -1px 1px 0 rgba(68,38,38,.7),
+    1px -1px 0 rgba(68,38,38,.7), -1px -1px 0 rgba(68,38,38,.7);
+}
+
+/* =========================================================
+   ウィンドウ（98 風）
+   ========================================================= */
+.window {
+  position: absolute; z-index: 2;
+  min-width: 280px; width: 480px;
+  background: var(--win-face);
+  border: 2px solid var(--bevel-d);
+  border-top-color: var(--bevel-l); border-left-color: var(--bevel-l);
+  border-radius: 6px 6px 4px 4px;
+  box-shadow: 5px 6px 0 var(--shadow);
+  display: flex; flex-direction: column;
+  animation: pop .14s ease-out;
+}
+@keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.window.minimized { display: none; }
+.window.maximized { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; }
+
+.window__bar {
+  display: flex; align-items: center; gap: 6px; padding: 5px 6px;
+  background: linear-gradient(90deg, var(--bar-1), var(--bar-2));
+  color: #fff; cursor: grab; border-radius: 3px 3px 0 0;
+  border-bottom: 2px solid var(--bevel-d);
+}
+.window.inactive .window__bar { background: linear-gradient(90deg,#cdbcae,#b29c8a); }
+.window__bar:active { cursor: grabbing; }
+.window__title {
+  font-size: 13px; font-weight: bold; text-shadow: 1px 1px 0 rgba(0,0,0,.3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; pointer-events: none;
+}
+.window__ctrls { display: flex; gap: 4px; }
+.window__ctrls button {
+  width: 22px; height: 20px; font-family: "Press Start 2P", monospace; font-size: 9px;
+  background: var(--win-face); color: var(--ink);
+  border: 2px solid; border-color: #fff var(--bevel-d) var(--bevel-d) #fff;
+  cursor: pointer; display: grid; place-items: center; line-height: 1;
+}
+.window__ctrls button:active { border-color: var(--bevel-d) #fff #fff var(--bevel-d); }
+.window__ctrls .x { background: var(--accent); color:#fff; }
+
+.window__content {
+  padding: 14px; overflow: auto; flex: 1; max-height: 62vh;
+  background:
+    repeating-linear-gradient(45deg, transparent, transparent 9px, rgba(226,96,73,.04) 9px, rgba(226,96,73,.04) 10px),
+    var(--win-face);
+}
+.window.maximized .window__content { max-height: none; }
+/* セクション別の淡いトーン */
+.window[data-key="design"]  .window__content { background-color: #fffdf0; }
+.window[data-key="illust"]  .window__content { background-color: #f1fbf6; }
+.window[data-key="fanart"]  .window__content { background-color: #fff5f3; }
+.window[data-key="profile"] .window__content { background-color: #fff7ec; }
+
+/* ---- ウィンドウ内コンテンツ ---- */
+.win-lead { font-size: 14px; margin-bottom: 12px; color: var(--accent-d); font-weight: bold; }
+.win-note { font-size: 11px; color: #b79a86; margin-top: 12px; }
+
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.gallery--illust { grid-template-columns: repeat(2, 1fr); }
+.card {
+  background: #fff; border: 2px solid var(--placeholder); border-radius: 8px; padding: 6px;
+  box-shadow: 2px 2px 0 rgba(255,216,180,.9);
+}
+.card figcaption { font-size: 11px; margin-top: 6px; text-align: center; color: var(--ink); }
+.thumb {
+  aspect-ratio: 4/3; border-radius: 5px; display: grid; place-items: center;
+  font-family: "Press Start 2P", monospace; font-size: 11px; color: #fff;
+  text-shadow: 1px 1px 0 rgba(68,38,38,.35); background-size: cover;
+}
+.thumb-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 5px; display: block; }
+.card__btn {
+  display: block; margin-top: 8px; text-align: center; text-decoration: none;
+  font-size: 12px; color: #fff; background: var(--accent);
+  border: 2px solid; border-color: #fff var(--accent-d) var(--accent-d) #fff;
+  border-radius: 5px; padding: 5px;
+}
+.card__btn:hover { background: var(--accent-d); }
+.card__btn:active { border-color: var(--accent-d) #fff #fff var(--accent-d); }
+
+/* もっと見るボタン（ギャラリー下部） */
+.more-btn {
+  display: block; width: fit-content; margin: 16px auto 4px; text-decoration: none;
+  font-size: 13px; color: #fff; background: var(--accent);
+  border: 2px solid; border-color: #fff var(--accent-d) var(--accent-d) #fff;
+  border-radius: 999px; padding: 9px 22px; box-shadow: 2px 2px 0 var(--shadow);
+}
+.more-btn:hover { background: var(--accent-d); }
+.more-btn:active { border-color: var(--accent-d) #fff #fff var(--accent-d); }
+
+/* 仮サムネのグラデ（Design用） */
+.thumb--1{background:linear-gradient(135deg,#ffd9a8,#e26049);}
+.thumb--2{background:linear-gradient(135deg,#ffe17a,#ffb15a);}
+.thumb--3{background:linear-gradient(135deg,#9be3c6,#5fc2a0);}
+.thumb--4{background:linear-gradient(135deg,#ffacc0,#e26049);}
+.thumb--5{background:linear-gradient(135deg,#ffd9a8,#ffb15a);}
+.thumb--6{background:linear-gradient(135deg,#c7f0db,#9be3c6);}
+
+/* ---- プロフィール ---- */
+.profile__head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.profile__avatar {
+  width: 74px; height: 74px; border: 3px solid #fff; border-radius: 16px; overflow: hidden;
+  box-shadow: 3px 3px 0 var(--shadow); flex-shrink: 0; background: var(--bg-profile);
+}
+.profile__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile__name h3 { font-size: 18px; color: var(--accent-d); }
+.profile__name p { font-size: 12px; color: #b79a86; margin-top: 4px; }
+.profile__list { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin-bottom: 16px; }
+.profile__list dt { font-size: 12px; color: var(--accent); white-space: nowrap; }
+.profile__list dd { font-size: 13px; }
+.profile__links { display: flex; gap: 12px; }
+.sns {
+  width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%;
+  border: 3px solid #fff; box-shadow: 2px 2px 0 var(--shadow);
+  transition: transform .1s;
+}
+.sns:hover { transform: translateY(-3px); }
+.sns svg { width: 60%; height: 60%; }
+.sns--x   { background: #000; }
+.sns--ig  { background: linear-gradient(45deg,#f9ce34,#ee2a7b 45%,#6228d7); }
+.sns--ig svg { width: 66%; height: 66%; }
+.sns--note{ background: #41C9B4; }
+.sns--note svg { width: 80%; height: auto; }
+
+/* =========================================================
+   ダイアログ（ウェルカム）
+   ========================================================= */
+.dialog {
+  position: fixed; left: 50%; top: 42%; transform: translate(-50%,-50%);
+  width: 310px; z-index: 9000;
+  background: var(--win-face);
+  border: 2px solid var(--bevel-d); border-top-color: #fff; border-left-color: #fff;
+  border-radius: 6px; box-shadow: 6px 7px 0 var(--shadow);
+}
+.dialog.hidden { display: none; }
+.dialog__bar {
+  display: flex; justify-content: space-between; align-items: center; padding: 6px 8px;
+  background: linear-gradient(90deg, var(--bar-1), var(--bar-2));
+  color: #fff; font-size: 13px; font-weight: bold; border-radius: 4px 4px 0 0;
+  text-shadow: 1px 1px 0 rgba(0,0,0,.25);
+}
+.dialog__bar .x { width: 20px; height: 18px; border: 2px solid; border-color:#fff var(--bevel-d) var(--bevel-d) #fff; background: var(--accent); color:#fff; cursor:pointer; font-family:"Press Start 2P"; font-size:9px; }
+.dialog__body { padding: 20px 16px; text-align: center; }
+.dialog__msg { font-size: 13px; line-height: 1.8; margin-bottom: 18px; }
+
+.btn {
+  font-family: "DotGothic16", monospace; font-size: 14px; padding: 8px 20px; cursor: pointer;
+  background: var(--win-face); color: var(--ink);
+  border: 2px solid; border-color: #fff var(--bevel-d) var(--bevel-d) #fff;
+}
+.btn:active { border-color: var(--bevel-d) #fff #fff var(--bevel-d); }
+.btn--primary { background: var(--accent); color: #fff; border-color: #fff var(--accent-d) var(--accent-d) #fff; }
+.btn--primary:active { border-color: var(--accent-d) #fff #fff var(--accent-d); }
+
+/* =========================================================
+   スタートメニュー
+   ========================================================= */
+.startmenu {
+  position: fixed; left: 6px; bottom: 48px; z-index: 8000; width: 232px;
+  background: var(--win-face);
+  border: 2px solid var(--bevel-d); border-top-color: #fff; border-left-color: #fff;
+  border-radius: 6px; box-shadow: 5px 6px 0 var(--shadow);
+  display: flex; overflow: hidden; animation: pop .12s ease-out;
+}
+.startmenu[hidden] { display: none; }
+.startmenu__banner {
+  writing-mode: vertical-rl; background: linear-gradient(var(--bar-1), var(--bar-2));
+  color: #fff; font-family: "Press Start 2P"; font-size: 12px; padding: 12px 7px;
+  letter-spacing: 2px; text-align: center; text-shadow: 1px 1px 0 rgba(0,0,0,.25);
+}
+.startmenu ul { list-style: none; flex: 1; padding: 6px; }
+.startmenu li {
+  display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 9px 10px;
+  border-radius: 6px; cursor: pointer;
+}
+.startmenu li span { font-size: 18px; }
+.startmenu li:hover { background: linear-gradient(90deg,var(--accent),var(--bar-1)); color: #fff; }
+.startmenu__sep { height: 2px; background: #f0d9c4; margin: 4px 2px; padding: 0 !important; pointer-events: none; }
+
+/* =========================================================
+   タスクバー
+   ========================================================= */
+.taskbar {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 44px; z-index: 7000;
+  display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+  background: linear-gradient(180deg, #ffe7cc, #ffce9e);
+  border-top: 2px solid #fff; box-shadow: 0 -2px 6px var(--shadow);
+}
+.startbtn {
+  display: flex; align-items: center; gap: 6px;
+  font-family: "DotGothic16", monospace; font-weight: bold; font-size: 14px;
+  padding: 6px 14px; cursor: pointer; color: var(--ink);
+  background: linear-gradient(180deg,#fff6ea,#ffd8b4);
+  border: 2px solid; border-color: #fff var(--bevel-d) var(--bevel-d) #fff; border-radius: 6px;
+}
+.startbtn:active, .startbtn.active { border-color: var(--bevel-d) #fff #fff var(--bevel-d); }
+.startbtn__logo { color: var(--accent); font-size: 16px; }
+.taskbar__tabs { display: flex; gap: 5px; flex: 1; overflow: hidden; }
+.tasktab {
+  display: flex; align-items: center; gap: 6px; max-width: 160px; font-size: 13px;
+  padding: 6px 10px; cursor: pointer; background: rgba(255,255,255,.6); color: var(--ink);
+  border: 2px solid; border-color: #fff var(--bevel-d) var(--bevel-d) #fff; border-radius: 5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tasktab.active { background: #fff; border-color: var(--bevel-d) #fff #fff var(--bevel-d); }
+.tasktab span { font-size: 15px; }
+.tray {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px;
+  background: rgba(255,255,255,.45);
+  border: 2px solid; border-color: var(--bevel-d) #fff #fff var(--bevel-d); border-radius: 5px;
+}
+.clock { font-family: "Press Start 2P"; font-size: 11px; color: var(--ink); }
+.modebtn {
+  font-size: 16px; line-height: 1; cursor: pointer; padding: 3px 6px;
+  background: #fff; border: 2px solid; border-color: #fff var(--bevel-d) var(--bevel-d) #fff;
+  border-radius: 5px;
+}
+.modebtn:active { border-color: var(--bevel-d) #fff #fff var(--bevel-d); }
+
+/* =========================================================
+   レスポンシブ（スマホ）
+   ========================================================= */
+@media (max-width: 600px) {
+  /* モバイルはグリッド整列（位置固定）。JSのドラッグ／絶対配置は無効化 */
+  .icons {
+    position: static !important; display: grid;
+    grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 14px;
+  }
+  .icon {
+    position: static !important; left: auto !important; top: auto !important;
+    width: 100%; cursor: pointer;
+  }
+  .window { width: calc(100% - 16px) !important; left: 8px !important; max-width: none; }
+  .window__content { max-height: 56vh; }
+  .gallery { grid-template-columns: repeat(2, 1fr); }
+  .startbtn { font-size: 13px; padding: 6px 10px; }
+  .taskbar__tabs { display: none; }
+}

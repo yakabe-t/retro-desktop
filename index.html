@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YAKABE'S ROOM</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo-color.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DotGothic16&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-day">
+
+  <!-- ===== 空（昼=太陽と雲のドット絵 / 夜=星空はCSSで描画） ===== -->
+  <div class="sky" id="sky" aria-hidden="true">
+    <div class="sun">
+      <svg viewBox="0 0 80 80" shape-rendering="crispEdges" fill="#FFD83B">
+        <rect x="36" y="0"  width="8" height="8"/>
+        <rect x="0"  y="36" width="8" height="8"/>
+        <rect x="72" y="36" width="8" height="8"/>
+        <rect x="36" y="72" width="8" height="8"/>
+        <rect x="12" y="12" width="8" height="8"/>
+        <rect x="60" y="12" width="8" height="8"/>
+        <rect x="12" y="60" width="8" height="8"/>
+        <rect x="60" y="60" width="8" height="8"/>
+        <rect x="20" y="12" width="40" height="8"/>
+        <rect x="12" y="20" width="56" height="40"/>
+        <rect x="20" y="60" width="40" height="8"/>
+      </svg>
+    </div>
+    <div class="cloud cloud--1">
+      <svg viewBox="0 0 96 48" shape-rendering="crispEdges" fill="#ffffff">
+        <rect x="24" y="16" width="40" height="8"/>
+        <rect x="8"  y="24" width="72" height="8"/>
+        <rect x="0"  y="32" width="96" height="16"/>
+      </svg>
+    </div>
+    <div class="cloud cloud--2">
+      <svg viewBox="0 0 96 48" shape-rendering="crispEdges" fill="#ffffff">
+        <rect x="32" y="16" width="32" height="8"/>
+        <rect x="16" y="24" width="64" height="8"/>
+        <rect x="0"  y="32" width="96" height="16"/>
+      </svg>
+    </div>
+    <div class="cloud cloud--3">
+      <svg viewBox="0 0 96 48" shape-rendering="crispEdges" fill="#ffffff">
+        <rect x="24" y="16" width="48" height="8"/>
+        <rect x="8"  y="24" width="80" height="8"/>
+        <rect x="0"  y="32" width="96" height="16"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===== ログイン画面（ID + パスワード） ===== -->
+  <div class="login" id="login">
+    <div class="login__box">
+      <div class="login__bar"><span>🔒 YAKABE'S ROOM</span></div>
+      <div class="login__body">
+        <img class="login__logo" src="img/logo-color.svg" alt="">
+        <p class="login__lead">社内メンバー専用ページです。<br>ID とパスワードを入力してください。</p>
+        <form id="loginForm" novalidate>
+          <input type="text" id="loginId" placeholder="ID" autocomplete="username" required>
+          <input type="password" id="loginPw" placeholder="パスワード" autocomplete="current-password" required>
+          <button type="submit" class="btn btn--primary">ログイン ✦</button>
+        </form>
+        <p class="login__error" id="loginError" hidden>⚠ ID またはパスワードが正しくありません</p>
+        <p class="login__note">※ 簡易的なフロント側チェックです</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== デスクトップ ===== -->
+  <main id="desktop" class="desktop">
+    <ul class="icons" id="iconList">
+      <li class="icon" data-window="design" tabindex="0">
+        <span class="icon__art icon__art--design" aria-hidden="true">🎨</span>
+        <span class="icon__label">Design</span>
+      </li>
+      <li class="icon" data-window="illust" tabindex="0">
+        <span class="icon__art icon__art--illust" aria-hidden="true">🖌️</span>
+        <span class="icon__label">Illustration</span>
+      </li>
+      <li class="icon" data-window="fanart" tabindex="0">
+        <span class="icon__art icon__art--fanart" aria-hidden="true">💖</span>
+        <span class="icon__label">Fan Art</span>
+      </li>
+      <li class="icon" data-window="profile" tabindex="0">
+        <span class="icon__art icon__art--profile" aria-hidden="true">👾</span>
+        <span class="icon__label">Profile</span>
+      </li>
+    </ul>
+
+    <!-- ===== ウィンドウのテンプレ群 ===== -->
+    <template id="tpl-design">
+      <div class="win-body">
+        <p class="win-lead">制作した web / グラフィックデザインです ✦</p>
+        <div class="gallery">
+          <figure class="card">
+            <img class="thumb-img" src="img/de01.jpg" alt="子供向け料理教室webサイト" loading="lazy">
+            <figcaption>子供向け料理教室webサイト</figcaption>
+            <a class="card__btn" href="#" target="_blank" rel="noopener">サイトをみる ↗</a>
+          </figure>
+          <figure class="card"><img class="thumb-img" src="img/de02.jpg" alt="自分のポートフォリオ" loading="lazy"><figcaption>自分のポートフォリオ</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/de03.jpg" alt="架空のコーポレートサイト" loading="lazy"><figcaption>架空のコーポレートサイト</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/de04.jpg" alt="架空のキャンプ場サイト" loading="lazy"><figcaption>架空のキャンプ場サイト</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/de05.jpg" alt="健康啓発チラシ" loading="lazy"><figcaption>健康啓発チラシ</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/de06.jpg" alt="お菓子広告バナー" loading="lazy"><figcaption>お菓子広告バナー</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/de07.jpg" alt="イルミネーション広告バナー" loading="lazy"><figcaption>イルミネーション広告バナー</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/de08.jpg" alt="展示バナー" loading="lazy"><figcaption>展示バナー</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/de09.jpg" alt="パンフレット表紙" loading="lazy"><figcaption>パンフレット表紙</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/de10.jpg" alt="スポーツ広告バナー" loading="lazy"><figcaption>スポーツ広告バナー</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/de11.jpg" alt="作字" loading="lazy"><figcaption>作字</figcaption></figure>
+        </div>
+      </div>
+    </template>
+
+    <template id="tpl-illust">
+      <div class="win-body">
+        <p class="win-lead">絵を描くのが好きです ✿</p>
+        <div class="gallery gallery--illust">
+          <figure class="card"><img class="thumb-img" src="img/ill01.jpg" alt="イラスト作品1" loading="lazy"></figure>
+          <figure class="card"><img class="thumb-img" src="img/ill02.jpg" alt="イラスト作品2" loading="lazy"></figure>
+          <figure class="card"><img class="thumb-img" src="img/ill03.jpg" alt="イラスト作品3" loading="lazy"></figure>
+          <figure class="card"><img class="thumb-img" src="img/ill04.jpg" alt="イラスト作品4" loading="lazy"></figure>
+          <figure class="card"><img class="thumb-img" src="img/ill05.jpg" alt="イラスト作品5" loading="lazy"></figure>
+          <figure class="card"><img class="thumb-img" src="img/ill06.jpg" alt="イラスト作品6" loading="lazy"></figure>
+          <figure class="card"><img class="thumb-img" src="img/ill07.jpg" alt="イラスト作品7" loading="lazy"></figure>
+          <figure class="card"><img class="thumb-img" src="img/ill08.jpg" alt="イラスト作品8" loading="lazy"></figure>
+          <figure class="card"><img class="thumb-img" src="img/ill09.jpg" alt="イラスト作品9" loading="lazy"></figure>
+          <figure class="card"><img class="thumb-img" src="img/ill10.jpg" alt="イラスト作品10" loading="lazy"></figure>
+        </div>
+        <a class="more-btn" href="https://www.instagram.com/y_g_o_k/" target="_blank" rel="noopener">イラストをもっと見る ↗</a>
+      </div>
+    </template>
+
+    <template id="tpl-fanart">
+      <div class="win-body">
+        <p class="win-lead">アイドルや芸能人のイラストを描くのが趣味です ✦</p>
+        <div class="gallery gallery--illust">
+          <figure class="card"><img class="thumb-img" src="img/fanart01.jpg" alt="ZICO Lilas" loading="lazy"><figcaption>ZICO Lilas</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/fanart02.jpg" alt="Minnie" loading="lazy"><figcaption>Minnie</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/fanart03.jpg" alt="Mads Mikkelsen" loading="lazy"><figcaption>Mads Mikkelsen</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/fanart04.jpg" alt="JURIN" loading="lazy"><figcaption>JURIN</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/fanart05.jpg" alt="MOMO" loading="lazy"><figcaption>MOMO</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/fanart06.jpg" alt="さや香" loading="lazy"><figcaption>さや香</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/fanart07.jpg" alt="aespa" loading="lazy"><figcaption>aespa</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/fanart08.jpg" alt="鈴木愛理様" loading="lazy"><figcaption>鈴木愛理様</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/fanart09.jpg" alt="徐倫とストーンフリー" loading="lazy"><figcaption>徐倫とストーンフリー</figcaption></figure>
+          <figure class="card"><img class="thumb-img" src="img/fanart10.jpg" alt="도깨비" loading="lazy"><figcaption>도깨비</figcaption></figure>
+        </div>
+      </div>
+    </template>
+
+    <template id="tpl-profile">
+      <div class="win-body profile">
+        <div class="profile__head">
+          <div class="profile__avatar"><img src="img/profile.jpg" alt="矢壁英里子"></div>
+          <div class="profile__name">
+            <h3>矢壁 英里子</h3>
+            <p>Designer @ TAMNO</p>
+          </div>
+        </div>
+        <dl class="profile__list">
+          <dt>★ なまえ</dt><dd>矢壁 英里子（やかべ えりこ）</dd>
+          <dt>★ おしごと</dt><dd>Webデザイン / グラフィック / イラスト</dd>
+          <dt>★ すきなもの</dt><dd>イラスト・お笑い・編み物・K-POP</dd>
+          <dt>★ ツール</dt><dd>Figma / Photoshop / Illustrator / Procreate / Blender</dd>
+          <dt>★ ひとこと</dt><dd>「かわいい」と「使いやすい」を両立するデザインが好きです！</dd>
+        </dl>
+        <div class="profile__links">
+          <a class="sns sns--x" href="https://x.com/Designyaka" target="_blank" rel="noopener" aria-label="X (旧Twitter)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2H21.5l-7.5 8.566L23 22h-6.594l-5.16-6.747L5.34 22H2.08l8.02-9.166L1.5 2h6.76l4.665 6.165L18.244 2Zm-1.16 18h1.83L7.01 3.88H5.05L17.084 20Z"/></svg>
+          </a>
+          <a class="sns sns--ig" href="https://www.instagram.com/y_g_o_k/" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="5.5"/>
+              <circle cx="12" cy="12" r="4.3"/>
+              <circle cx="17.3" cy="6.7" r="1.3" fill="#fff" stroke="none"/>
+            </svg>
+          </a>
+          <a class="sns sns--note" href="https://note.com/yaka_design" target="_blank" rel="noopener" aria-label="note">
+            <svg viewBox="0 0 48 24" aria-hidden="true"><text x="24" y="17" text-anchor="middle" font-family="'Helvetica Neue',Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">note</text></svg>
+          </a>
+        </div>
+      </div>
+    </template>
+  </main>
+
+  <!-- ===== 起動時ウェルカムダイアログ ===== -->
+  <div class="dialog hidden" id="welcome" role="dialog" aria-label="welcome">
+    <div class="dialog__bar"><span>✦ welcome ✦</span><button class="x" data-close-welcome>×</button></div>
+    <div class="dialog__body">
+      <p class="dialog__msg">ようこそ YAKABE'S ROOM へ ✦<br>アイコンをクリックして遊んでね！</p>
+      <button class="btn btn--primary" data-close-welcome>わかった！</button>
+    </div>
+  </div>
+
+  <!-- ===== スタートメニュー ===== -->
+  <nav class="startmenu" id="startMenu" hidden>
+    <div class="startmenu__banner">YAKABE'S<br>ROOM</div>
+    <ul>
+      <li data-window="design"><span>🎨</span> Design</li>
+      <li data-window="illust"><span>🖌️</span> Illustration</li>
+      <li data-window="fanart"><span>💖</span> Fan Art</li>
+      <li data-window="profile"><span>👾</span> Profile</li>
+      <li class="startmenu__sep"></li>
+      <li data-action="closeall"><span>🧹</span> ぜんぶ閉じる</li>
+    </ul>
+  </nav>
+
+  <!-- ===== タスクバー ===== -->
+  <footer class="taskbar">
+    <button class="startbtn" id="startBtn"><span class="startbtn__logo">★</span> Start</button>
+    <div class="taskbar__tabs" id="taskTabs"></div>
+    <div class="tray">
+      <button class="modebtn" id="modeBtn" title="昼／夜モード切り替え" aria-label="昼夜モード切り替え">🌙</button>
+      <span class="clock" id="clock">--:--</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
