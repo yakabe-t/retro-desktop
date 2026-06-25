@@ -375,6 +375,207 @@
     applyMode(next);
   });
 
+  /* ---------------- 空の生成（雲＋ピクセル星） ---------------- */
+  const rand = (min, max) => min + Math.random() * (max - min);
+
+  function buildSky() {
+    // --- 雲（昼）---
+    const clouds = document.getElementById("clouds");
+    const cloudShapes = [
+      '<rect x="24" y="16" width="40" height="8"/><rect x="8" y="24" width="72" height="8"/><rect x="0" y="32" width="96" height="16"/>',
+      '<rect x="32" y="16" width="32" height="8"/><rect x="16" y="24" width="64" height="8"/><rect x="0" y="32" width="96" height="16"/>',
+      '<rect x="24" y="16" width="48" height="8"/><rect x="8" y="24" width="80" height="8"/><rect x="0" y="32" width="96" height="16"/>',
+      '<rect x="16" y="16" width="32" height="8"/><rect x="56" y="16" width="24" height="8"/><rect x="8" y="24" width="80" height="8"/><rect x="0" y="32" width="96" height="16"/>',
+    ];
+    const CLOUD_COUNT = 9;
+    for (let i = 0; i < CLOUD_COUNT; i++) {
+      const c = document.createElement("div");
+      c.className = "cloud";
+      c.style.top = rand(4, 78).toFixed(1) + "%";
+      c.style.width = rand(70, 170).toFixed(0) + "px";
+      const dur = rand(34, 72).toFixed(1);
+      c.style.animation = `drift ${dur}s linear infinite`;
+      c.style.animationDelay = "-" + rand(0, dur).toFixed(1) + "s"; // 最初からバラけて配置
+      c.innerHTML = `<svg viewBox="0 0 96 48" shape-rendering="crispEdges" fill="#fff">${cloudShapes[i % cloudShapes.length]}</svg>`;
+      clouds.appendChild(c);
+    }
+
+    // --- 星（夜・ピクセルアート）---
+    const stars = document.getElementById("stars");
+    const STAR_COUNT = 90;     // 小さな四角の星
+    const SPARKLE_COUNT = 16;  // プラス型のきらきら
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const s = document.createElement("div");
+      s.className = "pxstar";
+      const size = Math.round(rand(2, 5));
+      s.style.width = size + "px";
+      s.style.height = size + "px";
+      s.style.left = rand(0, 100).toFixed(2) + "%";
+      s.style.top = rand(0, 96).toFixed(2) + "%";
+      s.style.animationDelay = "-" + rand(0, 3).toFixed(2) + "s";
+      s.style.animationDuration = rand(1.8, 3.4).toFixed(2) + "s";
+      stars.appendChild(s);
+    }
+    const sparkleColors = ["#fff", "#fff", "#ffe9a8", "#cfe6ff", "#ffd1f0"];
+    for (let i = 0; i < SPARKLE_COUNT; i++) {
+      const s = document.createElement("div");
+      s.className = "pxstar pxstar--sparkle";
+      const size = Math.round(rand(8, 16));
+      s.style.width = size + "px";
+      s.style.height = size + "px";
+      s.style.left = rand(2, 96).toFixed(2) + "%";
+      s.style.top = rand(2, 92).toFixed(2) + "%";
+      s.style.background = sparkleColors[i % sparkleColors.length];
+      s.style.animationDelay = "-" + rand(0, 2).toFixed(2) + "s";
+      stars.appendChild(s);
+    }
+  }
+  buildSky();
+
+  /* ---------------- ライトボックス（画像拡大） ---------------- */
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const lightboxCap = document.getElementById("lightboxCap");
+
+  function openLightbox(src, alt, caption) {
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || "";
+    lightboxCap.textContent = caption || "";
+    lightbox.classList.remove("hidden");
+  }
+  function closeLightbox() {
+    lightbox.classList.add("hidden");
+    lightboxImg.src = "";
+  }
+  // ギャラリー画像クリックで拡大（イベント委任）
+  desktop.addEventListener("click", (e) => {
+    const img = e.target.closest(".thumb-img");
+    if (!img) return;
+    const cap = img.closest(".card") ? img.closest(".card").querySelector("figcaption") : null;
+    openLightbox(img.src, img.alt, cap ? cap.textContent : "");
+  });
+  document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+
+  /* ---------------- ひよこレイン（ボールプール物理 / Matter.js風） ----------------
+     ひよこ（logo-color.svg）が重力で落下し、互いに衝突して積み上がる。
+     円同士の衝突解決を行うシンプルな物理。上限を超えたら古い順に消える。 */
+  const chickBtn = document.getElementById("chickBtn");
+  const chickLayer = document.createElement("div");
+  chickLayer.className = "chicks";
+  desktop.appendChild(chickLayer);
+
+  const chicks = [];
+  const GRAVITY = 0.12;     // 弱めの重力＝ふわっと落ちる
+  const MAX_FALL = 3.2;     // 落下速度の上限（ゆっくり）
+  const REST = 0.3;         // 反発係数
+  const FRICTION = 0.985;   // 空気/転がり抵抗
+  const MAX_CHICKS = 60;
+  let rafId = null;
+  let idleFrames = 0;
+
+  function spawnChicks(n) {
+    const W = chickLayer.clientWidth || window.innerWidth;
+    for (let i = 0; i < n; i++) {
+      const r = rand(16, 26);          // 半径
+      const el = document.createElement("img");
+      el.className = "chick";
+      el.src = "img/logo-color.svg";
+      el.alt = "";
+      el.style.width = (r * 2).toFixed(0) + "px";
+      el.style.height = (r * 2).toFixed(0) + "px";
+      chickLayer.appendChild(el);
+      chicks.push({
+        el, r,
+        x: rand(r, Math.max(r + 1, W - r)),
+        y: -r - rand(0, 240),
+        vx: rand(-0.6, 0.6),
+        vy: rand(0, 0.6),
+        ang: rand(-25, 25),
+        t: rand(0, 100),
+        phase: rand(0, Math.PI * 2),
+      });
+    }
+    while (chicks.length > MAX_CHICKS) {
+      const old = chicks.shift();
+      old.el.remove();
+    }
+    idleFrames = 0;
+    if (!rafId) rafId = requestAnimationFrame(step);
+  }
+
+  function step() {
+    const W = chickLayer.clientWidth;
+    const H = chickLayer.clientHeight;
+
+    // 重力・移動（ふわっと：弱い重力＋落下速度上限＋空中の横揺れ）
+    for (const c of chicks) {
+      c.vy += GRAVITY;
+      if (c.vy > MAX_FALL) c.vy = MAX_FALL;
+      const airborne = c.y < H - c.r - 1;
+      if (airborne) { c.vx += Math.sin(c.t * 0.05 + c.phase) * 0.05; c.vx *= 0.99; }
+      c.x += c.vx;
+      c.y += c.vy;
+      c.ang += c.vx * 1.2;
+      c.t++;
+    }
+
+    // 玉同士の衝突（数回反復して安定させる）
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < chicks.length; i++) {
+        for (let j = i + 1; j < chicks.length; j++) {
+          const a = chicks[i], b = chicks[j];
+          let dx = b.x - a.x, dy = b.y - a.y;
+          let dist = Math.hypot(dx, dy);
+          const minDist = a.r + b.r;
+          if (dist === 0) { dx = rand(-1, 1); dy = rand(-1, 1); dist = 0.01; }
+          if (dist < minDist) {
+            const nx = dx / dist, ny = dy / dist;
+            const overlap = (minDist - dist) / 2;
+            a.x -= nx * overlap; a.y -= ny * overlap;
+            b.x += nx * overlap; b.y += ny * overlap;
+            const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+            const vn = rvx * nx + rvy * ny;
+            if (vn < 0) {
+              const imp = (-(1 + REST) * vn) / 2;
+              a.vx -= imp * nx; a.vy -= imp * ny;
+              b.vx += imp * nx; b.vy += imp * ny;
+            }
+          }
+        }
+      }
+    }
+
+    // 壁・床・天井
+    for (const c of chicks) {
+      if (c.x < c.r) { c.x = c.r; c.vx = Math.abs(c.vx) * REST; }
+      if (c.x > W - c.r) { c.x = W - c.r; c.vx = -Math.abs(c.vx) * REST; }
+      if (c.y > H - c.r) {
+        c.y = H - c.r;
+        c.vy = -c.vy * REST;
+        c.vx *= FRICTION;
+        if (Math.abs(c.vy) < 0.6) c.vy = 0;
+      }
+      c.el.style.transform =
+        `translate(${(c.x - c.r).toFixed(1)}px, ${(c.y - c.r).toFixed(1)}px) rotate(${c.ang.toFixed(1)}deg)`;
+    }
+
+    // 全部ほぼ静止したらループ停止（次のクリックで再開）
+    let moving = false;
+    for (const c of chicks) {
+      if (Math.abs(c.vx) > 0.4 || Math.abs(c.vy) > 0.4) { moving = true; break; }
+    }
+    idleFrames = moving ? 0 : idleFrames + 1;
+    if (chicks.length && idleFrames < 40) {
+      rafId = requestAnimationFrame(step);
+    } else {
+      rafId = null;
+    }
+  }
+
+  chickBtn.addEventListener("click", () => spawnChicks(14));
+
   /* ---------------- 時計 ---------------- */
   const clock = document.getElementById("clock");
   function tick() {

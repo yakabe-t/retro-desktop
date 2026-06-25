@@ -12,7 +12,7 @@
 </head>
 <body class="mode-day">
 
-  <!-- ===== 空（昼=太陽と雲のドット絵 / 夜=星空はCSSで描画） ===== -->
+  <!-- ===== 空（昼=太陽と雲のドット絵 / 夜=ピクセル星空。雲・星はJSで生成） ===== -->
   <div class="sky" id="sky" aria-hidden="true">
     <div class="sun">
       <svg viewBox="0 0 80 80" shape-rendering="crispEdges" fill="#FFD83B">
@@ -29,27 +29,8 @@
         <rect x="20" y="60" width="40" height="8"/>
       </svg>
     </div>
-    <div class="cloud cloud--1">
-      <svg viewBox="0 0 96 48" shape-rendering="crispEdges" fill="#ffffff">
-        <rect x="24" y="16" width="40" height="8"/>
-        <rect x="8"  y="24" width="72" height="8"/>
-        <rect x="0"  y="32" width="96" height="16"/>
-      </svg>
-    </div>
-    <div class="cloud cloud--2">
-      <svg viewBox="0 0 96 48" shape-rendering="crispEdges" fill="#ffffff">
-        <rect x="32" y="16" width="32" height="8"/>
-        <rect x="16" y="24" width="64" height="8"/>
-        <rect x="0"  y="32" width="96" height="16"/>
-      </svg>
-    </div>
-    <div class="cloud cloud--3">
-      <svg viewBox="0 0 96 48" shape-rendering="crispEdges" fill="#ffffff">
-        <rect x="24" y="16" width="48" height="8"/>
-        <rect x="8"  y="24" width="80" height="8"/>
-        <rect x="0"  y="32" width="96" height="16"/>
-      </svg>
-    </div>
+    <div class="clouds" id="clouds"></div>
+    <div class="stars" id="stars"></div>
   </div>
 
   <!-- ===== ログイン画面（ID + パスワード） ===== -->
@@ -99,11 +80,23 @@
           <figure class="card">
             <img class="thumb-img" src="img/de01.jpg" alt="子供向け料理教室webサイト" loading="lazy">
             <figcaption>子供向け料理教室webサイト</figcaption>
-            <a class="card__btn" href="#" target="_blank" rel="noopener">サイトをみる ↗</a>
+            <a class="card__btn" href="https://atelier-petitemaison.jimdofree.com/" target="_blank" rel="noopener">サイトをみる ↗</a>
           </figure>
-          <figure class="card"><img class="thumb-img" src="img/de02.jpg" alt="自分のポートフォリオ" loading="lazy"><figcaption>自分のポートフォリオ</figcaption></figure>
-          <figure class="card"><img class="thumb-img" src="img/de03.jpg" alt="架空のコーポレートサイト" loading="lazy"><figcaption>架空のコーポレートサイト</figcaption></figure>
-          <figure class="card"><img class="thumb-img" src="img/de04.jpg" alt="架空のキャンプ場サイト" loading="lazy"><figcaption>架空のキャンプ場サイト</figcaption></figure>
+          <figure class="card">
+            <img class="thumb-img" src="img/de02.jpg" alt="自分のポートフォリオ" loading="lazy">
+            <figcaption>自分のポートフォリオ</figcaption>
+            <a class="card__btn" href="https://erikoyakabe-design.com/index.html" target="_blank" rel="noopener">サイトをみる ↗</a>
+          </figure>
+          <figure class="card">
+            <img class="thumb-img" src="img/de03.jpg" alt="架空の採用サイト" loading="lazy">
+            <figcaption>架空の採用サイト</figcaption>
+            <a class="card__btn" href="https://www.figma.com/proto/TOHq9HKNpysM9UhXeVxMTa/%E6%A0%AA%E5%BC%8F%E4%BC%9A%E7%A4%BERute%E6%A7%98-%E6%8E%A1%E7%94%A8%E3%82%B5%E3%82%A4%E3%83%88%E3%80%90%E6%9E%B6%E7%A9%BA%E6%A1%88%E4%BB%B6%E3%80%91?page-id=0%3A1&node-id=4001-11&viewport=320%2C45%2C0.08&t=PFaycFeGrgCJwJ97-1&scaling=scale-down-width&content-scaling=fixed" target="_blank" rel="noopener">サイトをみる ↗</a>
+          </figure>
+          <figure class="card">
+            <img class="thumb-img" src="img/de04.jpg" alt="架空のキャンプ場サイト" loading="lazy">
+            <figcaption>架空のキャンプ場サイト</figcaption>
+            <a class="card__btn" href="https://erikoyakabe.xsrv.jp/" target="_blank" rel="noopener">サイトをみる ↗</a>
+          </figure>
           <figure class="card"><img class="thumb-img" src="img/de05.jpg" alt="健康啓発チラシ" loading="lazy"><figcaption>健康啓発チラシ</figcaption></figure>
           <figure class="card"><img class="thumb-img" src="img/de06.jpg" alt="お菓子広告バナー" loading="lazy"><figcaption>お菓子広告バナー</figcaption></figure>
           <figure class="card"><img class="thumb-img" src="img/de07.jpg" alt="イルミネーション広告バナー" loading="lazy"><figcaption>イルミネーション広告バナー</figcaption></figure>
@@ -129,6 +122,7 @@
           <figure class="card"><img class="thumb-img" src="img/ill08.jpg" alt="イラスト作品8" loading="lazy"></figure>
           <figure class="card"><img class="thumb-img" src="img/ill09.jpg" alt="イラスト作品9" loading="lazy"></figure>
           <figure class="card"><img class="thumb-img" src="img/ill10.jpg" alt="イラスト作品10" loading="lazy"></figure>
+          <figure class="card"><img class="thumb-img" src="img/ill11.jpg" alt="イラスト作品11" loading="lazy"></figure>
         </div>
         <a class="more-btn" href="https://www.instagram.com/y_g_o_k/" target="_blank" rel="noopener">イラストをもっと見る ↗</a>
       </div>
@@ -155,7 +149,7 @@
     <template id="tpl-profile">
       <div class="win-body profile">
         <div class="profile__head">
-          <div class="profile__avatar"><img src="img/profile.jpg" alt="矢壁英里子"></div>
+          <div class="profile__avatar profile__avatar--logo"><img src="img/logo-color.svg" alt="矢壁英里子"></div>
           <div class="profile__name">
             <h3>矢壁 英里子</h3>
             <p>Designer @ TAMNO</p>
@@ -166,7 +160,7 @@
           <dt>★ おしごと</dt><dd>Webデザイン / グラフィック / イラスト</dd>
           <dt>★ すきなもの</dt><dd>イラスト・お笑い・編み物・K-POP</dd>
           <dt>★ ツール</dt><dd>Figma / Photoshop / Illustrator / Procreate / Blender</dd>
-          <dt>★ ひとこと</dt><dd>「かわいい」と「使いやすい」を両立するデザインが好きです！</dd>
+          <dt>★ ひとこと</dt><dd>見た目と使いやすさを両立するデザインが好きです！</dd>
         </dl>
         <div class="profile__links">
           <a class="sns sns--x" href="https://x.com/Designyaka" target="_blank" rel="noopener" aria-label="X (旧Twitter)">
@@ -214,10 +208,20 @@
     <button class="startbtn" id="startBtn"><span class="startbtn__logo">★</span> Start</button>
     <div class="taskbar__tabs" id="taskTabs"></div>
     <div class="tray">
+      <button class="chickbtn" id="chickBtn" title="ひよこを降らせる！" aria-label="ひよこを降らせる"><img src="img/logo-color.svg" alt=""></button>
       <button class="modebtn" id="modeBtn" title="昼／夜モード切り替え" aria-label="昼夜モード切り替え">🌙</button>
       <span class="clock" id="clock">--:--</span>
     </div>
   </footer>
+
+  <!-- ===== ライトボックス（画像拡大） ===== -->
+  <div class="lightbox hidden" id="lightbox">
+    <button class="lightbox__close" id="lightboxClose" aria-label="閉じる">×</button>
+    <figure class="lightbox__fig">
+      <img id="lightboxImg" src="" alt="">
+      <figcaption id="lightboxCap"></figcaption>
+    </figure>
+  </div>
 
   <script src="script.js"></script>
 </body>

@@ -55,44 +55,27 @@ body.mode-night {
 .sun svg { width: 100%; height: 100%; }
 @keyframes sun-bob { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(8px); } }
 
-.cloud { position: absolute; width: 120px; }
+.clouds { position: absolute; inset: 0; }
+.cloud { position: absolute; left: -180px; width: 120px; will-change: transform; }
 .cloud svg { width: 100%; height: auto; filter: drop-shadow(0 4px 0 rgba(120,170,210,.25)); }
-.cloud--1 { top: 16%; left: -130px; animation: drift 38s linear infinite; }
-.cloud--2 { top: 38%; left: -160px; width: 90px;  animation: drift 52s linear infinite 6s; }
-.cloud--3 { top: 60%; left: -150px; width: 150px; animation: drift 64s linear infinite 12s; }
-@keyframes drift { from { transform: translateX(0); } to { transform: translateX(120vw); } }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(118vw); } }
 
 /* 昼夜でレイヤーの出し分け */
-body.mode-night .sun, body.mode-night .cloud { display: none; }
+body.mode-night .sun, body.mode-night .clouds { display: none; }
 
-/* --- 夜：キラキラ星空（2層を点滅。昼モードでは非表示）--- */
-.sky::before, .sky::after {
-  content: ""; position: absolute; inset: 0; background-repeat: no-repeat;
-  opacity: 0; transition: opacity .6s ease;
+/* --- 夜：ピクセルアートの星空（昼モードでは非表示）--- */
+.stars { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
+body.mode-night .stars { opacity: 1; }
+.pxstar {
+  position: absolute; background: #fff; image-rendering: pixelated;
+  animation: twinkle 2.6s steps(2, jump-none) infinite;
 }
-.sky::before {
-  background-image:
-    radial-gradient(2px 2px at 12% 18%, #fff, transparent),
-    radial-gradient(2px 2px at 28% 62%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 47% 30%, #fff, transparent),
-    radial-gradient(2px 2px at 66% 14%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 82% 48%, #fff, transparent),
-    radial-gradient(2px 2px at 91% 76%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 38% 85%, #fff, transparent),
-    radial-gradient(2px 2px at 73% 90%, #fff, transparent);
+.pxstar--sparkle {
+  /* 4方向に尖ったピクセルきらきら（プラス型） */
+  clip-path: polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%);
+  animation-duration: 1.8s;
 }
-.sky::after {
-  background-image:
-    radial-gradient(1px 1px at 20% 40%, #ffe9a8, transparent),
-    radial-gradient(1.5px 1.5px at 55% 55%, #cfe6ff, transparent),
-    radial-gradient(1px 1px at 78% 25%, #ffd1f0, transparent),
-    radial-gradient(2.5px 2.5px at 33% 22%, #fff, transparent),
-    radial-gradient(2.5px 2.5px at 88% 60%, #fff, transparent),
-    radial-gradient(1px 1px at 60% 80%, #fff, transparent);
-}
-body.mode-night .sky::before { animation: twinkle 2.8s ease-in-out infinite; }
-body.mode-night .sky::after  { animation: twinkle 1.9s ease-in-out infinite .7s; }
-@keyframes twinkle { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
 
 /* =========================================================
    ログイン画面
@@ -239,7 +222,8 @@ body.mode-night .sky::after  { animation: twinkle 1.9s ease-in-out infinite .7s;
   font-family: "Press Start 2P", monospace; font-size: 11px; color: #fff;
   text-shadow: 1px 1px 0 rgba(68,38,38,.35); background-size: cover;
 }
-.thumb-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 5px; display: block; }
+.thumb-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 5px; display: block; cursor: zoom-in; transition: transform .1s; }
+.thumb-img:hover { transform: scale(1.02); }
 .card__btn {
   display: block; margin-top: 8px; text-align: center; text-decoration: none;
   font-size: 12px; color: #fff; background: var(--accent);
@@ -274,6 +258,8 @@ body.mode-night .sky::after  { animation: twinkle 1.9s ease-in-out infinite .7s;
   box-shadow: 3px 3px 0 var(--shadow); flex-shrink: 0; background: var(--bg-profile);
 }
 .profile__avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile__avatar--logo { background: #fff; }
+.profile__avatar--logo img { object-fit: contain; padding: 8px; }
 .profile__name h3 { font-size: 18px; color: var(--accent-d); }
 .profile__name p { font-size: 12px; color: #b79a86; margin-top: 4px; }
 .profile__list { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin-bottom: 16px; }
@@ -287,7 +273,8 @@ body.mode-night .sky::after  { animation: twinkle 1.9s ease-in-out infinite .7s;
 }
 .sns:hover { transform: translateY(-3px); }
 .sns svg { width: 60%; height: 60%; }
-.sns--x   { background: #000; }
+.sns--x   { background: #fff; }
+.sns--x svg { fill: #000; }
 .sns--ig  { background: linear-gradient(45deg,#f9ce34,#ee2a7b 45%,#6228d7); }
 .sns--ig svg { width: 66%; height: 66%; }
 .sns--note{ background: #41C9B4; }
@@ -381,12 +368,55 @@ body.mode-night .sky::after  { animation: twinkle 1.9s ease-in-out infinite .7s;
   border: 2px solid; border-color: var(--bevel-d) #fff #fff var(--bevel-d); border-radius: 5px;
 }
 .clock { font-family: "Press Start 2P"; font-size: 11px; color: var(--ink); }
-.modebtn {
+.modebtn, .chickbtn {
   font-size: 16px; line-height: 1; cursor: pointer; padding: 3px 6px;
   background: #fff; border: 2px solid; border-color: #fff var(--bevel-d) var(--bevel-d) #fff;
   border-radius: 5px;
 }
-.modebtn:active { border-color: var(--bevel-d) #fff #fff var(--bevel-d); }
+.modebtn:active, .chickbtn:active { border-color: var(--bevel-d) #fff #fff var(--bevel-d); }
+.chickbtn { display: grid; place-items: center; padding: 3px 6px; }
+.chickbtn img { width: 18px; height: 18px; object-fit: contain; display: block; }
+.chickbtn:hover { background: #fff7d6; }
+
+/* =========================================================
+   ライトボックス（画像拡大）
+   ========================================================= */
+.lightbox {
+  position: fixed; inset: 0; z-index: 9500;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(44,28,28,.7);
+  animation: pop .15s ease-out;
+}
+.lightbox.hidden { display: none; }
+.lightbox__fig {
+  max-width: 92vw; max-height: 86vh; text-align: center;
+  background: #fff; padding: 10px; border-radius: 8px;
+  border: 3px solid #fff; box-shadow: 6px 7px 0 rgba(0,0,0,.4);
+}
+.lightbox__fig img {
+  display: block; max-width: 88vw; max-height: 74vh; object-fit: contain;
+  border-radius: 4px; margin: 0 auto;
+}
+.lightbox__fig figcaption { margin-top: 8px; font-size: 13px; color: var(--ink); }
+.lightbox__fig figcaption:empty { display: none; }
+.lightbox__close {
+  position: absolute; top: 16px; right: 18px;
+  width: 38px; height: 34px; cursor: pointer;
+  font-family: "Press Start 2P", monospace; font-size: 13px;
+  background: var(--accent); color: #fff;
+  border: 2px solid; border-color: #fff var(--accent-d) var(--accent-d) #fff; border-radius: 5px;
+}
+.lightbox__close:active { border-color: var(--accent-d) #fff #fff var(--accent-d); }
+
+/* =========================================================
+   ひよこレイン
+   ========================================================= */
+.chicks { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.chick {
+  position: absolute; top: 0; left: 0; will-change: transform; user-select: none;
+  object-fit: contain;
+  filter: drop-shadow(1px 2px 0 rgba(68,38,38,.18));
+}
 
 /* =========================================================
    レスポンシブ（スマホ）
